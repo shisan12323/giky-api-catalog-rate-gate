@@ -1,0 +1,37 @@
+name: Verify Giky catalog rate gate
+on: [push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node --test test/gate.test.cjs
+      - uses: ./
+        id: pass
+        with:
+          snapshot: test/catalog.json
+          model: synthetic-video-model
+          selection: '{"operation":"image-to-video","resolution":"720p","duration":5,"unit":"second","revision":1,"when":{"audio":false}}'
+          ceiling-usd: '0.125001'
+      - uses: ./
+        id: over
+        continue-on-error: true
+        with:
+          snapshot: test/catalog.json
+          model: synthetic-video-model
+          selection: '{"operation":"image-to-video","resolution":"720p","duration":5,"unit":"second","revision":1,"when":{"audio":false}}'
+          ceiling-usd: '0.125000'
+      - name: Assert native action outcomes and outputs
+        env:
+          OBSERVED_RATE: ${{ steps.pass.outputs.rate-usd }}
+          OBSERVED_UNIT: ${{ steps.pass.outputs.unit }}
+          OVER_OUTCOME: ${{ steps.over.outcome }}
+        run: |
+          test "$OBSERVED_RATE" = "0.125001"
+          test "$OBSERVED_UNIT" = "second"
+          test "$OVER_OUTCOME" = "failure"
+          echo "Verified native rate gate success, outputs, and over-ceiling failure."

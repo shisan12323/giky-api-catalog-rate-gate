@@ -1,0 +1,27 @@
+name: Giky API Catalog Rate Gate
+description: Fail a workflow when a selected Giky API catalog row exceeds its saved per-unit price ceiling.
+author: Giky API
+inputs:
+  snapshot:
+    description: Path to a checked-in public Giky API catalog JSON file
+    required: true
+  model:
+    description: Exact model slug in the snapshot
+    required: true
+  selection:
+    description: JSON with the exact operation, resolution, duration, unit, revision, and optional when predicates
+    required: true
+  ceiling-usd:
+    description: Maximum USD base rate per selected unit, with at most six decimal places
+    required: true
+outputs:
+  rate-usd:
+    description: Declared USD base rate per unit
+  unit:
+    description: Selected catalog billing unit
+runs:
+  using: node24
+  main: gate.cjs
+branding:
+  icon: shield
+  color: blue

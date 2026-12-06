@@ -1,0 +1,12 @@
+{
+  "currency": "USD",
+  "models": [
+    {
+      "slug": "synthetic-video-model",
+      "prices": [
+        {"operation": "image-to-video", "resolution": "720p", "duration": 5, "unit": "second", "revision": 1, "when": {"audio": false}, "amount": "0.125001"},
+        {"operation": "image-to-video", "resolution": "720p", "duration": 5, "unit": "second", "revision": 1, "when": {"audio": true}, "amount": "0.210000"}
+      ]
+    }
+  ]
+}
